@@ -1,0 +1,179 @@
+# result.kv
+# Shows the user's quiz results — their risk level, score,
+# personalised message, and recommended screen time limits.
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<ResultScreen>:
+    name: "result"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        ScrollView:
+            do_scroll_x: False
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [dp(22), dp(20), dp(22), dp(30)]
+                spacing: dp(16)
+
+                # Title
+                Label:
+                    text: "Your Results 🎯"
+                    font_size: sp(26)
+                    bold: True
+                    color: get_color_from_hex("#E0E0FF")
+                    halign: "center"
+                    size_hint_y: None
+                    height: dp(40)
+                    text_size: self.size
+
+                # ── Risk level card ──────────────────────────────
+                MDCard:
+                    size_hint_y: None
+                    height: dp(160)
+                    radius: [20]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    elevation: 6
+                    BoxLayout:
+                        orientation: "vertical"
+                        padding: dp(20)
+                        spacing: dp(8)
+
+                        Label:
+                            text: "Addiction Risk Level"
+                            font_size: sp(12)
+                            color: get_color_from_hex("#7070AA")
+                            halign: "center"
+                            text_size: self.size
+
+                        # Risk label — color set from Python
+                        Label:
+                            id: risk_label
+                            text: "Moderate"
+                            font_size: sp(36)
+                            bold: True
+                            color: get_color_from_hex("#FFB74D")
+                            halign: "center"
+                            text_size: self.size
+
+                        # Score progress bar
+                        MDProgressBar:
+                            id: risk_bar
+                            value: 50
+                            max: 100
+
+                        Label:
+                            id: score_label
+                            text: "Score: 9 / 18"
+                            font_size: sp(12)
+                            color: get_color_from_hex("#7070AA")
+                            halign: "center"
+                            text_size: self.size
+
+                # ── Personalised message ─────────────────────────
+                MDCard:
+                    size_hint_y: None
+                    height: dp(90)
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    BoxLayout:
+                        padding: dp(18)
+                        spacing: dp(12)
+                        Label:
+                            text: "💬"
+                            font_size: sp(28)
+                            size_hint_x: None
+                            width: dp(40)
+                        Label:
+                            id: message_label
+                            text: "Some habits to watch. Small changes make a big difference."
+                            font_size: sp(13)
+                            color: get_color_from_hex("#CCCCEE")
+                            text_size: self.width - dp(60), None
+                            halign: "left"
+                            valign: "middle"
+
+                # ── Recommended limits ───────────────────────────
+                MDCard:
+                    size_hint_y: None
+                    height: dp(120)
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    BoxLayout:
+                        orientation: "vertical"
+                        padding: dp(16)
+                        spacing: dp(10)
+
+                        Label:
+                            text: "Your Personalised Limits"
+                            font_size: sp(12)
+                            color: get_color_from_hex("#7070AA")
+                            halign: "left"
+                            size_hint_y: None
+                            height: dp(20)
+                            text_size: self.size
+
+                        GridLayout:
+                            cols: 2
+                            spacing: dp(8)
+
+                            Label:
+                                text: "⚠️  Warning at:"
+                                font_size: sp(13)
+                                color: get_color_from_hex("#FFB74D")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                id: warn_limit_label
+                                text: "2.0 hours"
+                                font_size: sp(14)
+                                bold: True
+                                color: get_color_from_hex("#E0E0FF")
+                                halign: "right"
+                                text_size: self.size
+
+                            Label:
+                                text: "🚨  Danger at:"
+                                font_size: sp(13)
+                                color: get_color_from_hex("#EF5350")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                id: danger_limit_label
+                                text: "3.0 hours"
+                                font_size: sp(14)
+                                bold: True
+                                color: get_color_from_hex("#E0E0FF")
+                                halign: "right"
+                                text_size: self.size
+
+                # ── Start button ─────────────────────────────────
+                MDRaisedButton:
+                    text: "Start My Detox Journey 🚀"
+                    size_hint_x: 1
+                    size_hint_y: None
+                    height: dp(52)
+                    md_bg_color: get_color_from_hex("#7B7BFF")
+                    font_size: sp(15)
+                    on_release: app.finish_onboarding()

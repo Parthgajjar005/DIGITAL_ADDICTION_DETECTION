@@ -1,0 +1,298 @@
+# dashboard.kv
+# The main screen the user sees every day.
+# Shows the live screen time counter (counts up from 00:00:00),
+# status badge, progress bar, stats, and wellness tips.
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<DashboardScreen>:
+    name: "dashboard"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar at top
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        ScrollView:
+            do_scroll_x: False
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [dp(18), dp(14), dp(18), dp(24)]
+                spacing: dp(14)
+
+                # ── Header: greeting + nav icons ─────────────────
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(54)
+
+                    BoxLayout:
+                        orientation: "vertical"
+                        Label:
+                            id: greeting_label
+                            text: "Good morning 👋"
+                            font_size: sp(12)
+                            color: get_color_from_hex("#7070AA")
+                            halign: "left"
+                            text_size: self.size
+                        Label:
+                            id: name_label
+                            text: "User"
+                            font_size: sp(18)
+                            bold: True
+                            color: get_color_from_hex("#E0E0FF")
+                            halign: "left"
+                            text_size: self.size
+
+                    # Navigation icons (history, settings, logout)
+                    MDIconButton:
+                        icon: "chart-bar"
+                        theme_text_color: "Custom"
+                        text_color: get_color_from_hex("#9090CC")
+                        on_release: app.go_history()
+                    MDIconButton:
+                        icon: "checkbox-marked-circle-outline"
+                        theme_text_color: "Custom"
+                        text_color: get_color_from_hex("#9090CC")
+                        on_release: app.go_tasks()
+                    MDIconButton:
+                        icon: "cog-outline"
+                        theme_text_color: "Custom"
+                        text_color: get_color_from_hex("#9090CC")
+                        on_release: app.go_settings()
+                    MDIconButton:
+                        icon: "logout"
+                        theme_text_color: "Custom"
+                        text_color: get_color_from_hex("#9090CC")
+                        on_release: app.do_logout()
+
+                # ── Main clock card ───────────────────────────────
+                # This is the big timer that counts up from 00:00:00
+                MDCard:
+                    size_hint_y: None
+                    height: dp(190)
+                    radius: [24]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    elevation: 8
+
+                    BoxLayout:
+                        orientation: "vertical"
+                        padding: [dp(20), dp(18)]
+                        spacing: dp(8)
+
+                        Label:
+                            text: "Today's Screen Time"
+                            font_size: sp(12)
+                            color: get_color_from_hex("#7070AA")
+                            halign: "center"
+                            text_size: self.size
+
+                        # The big timer — updated every second from Python
+                        Label:
+                            id: time_label
+                            text: "00:00:00"
+                            font_size: sp(52)
+                            bold: True
+                            color: get_color_from_hex("#7B7BFF")
+                            halign: "center"
+                            text_size: self.size
+
+                        # Status badge (Healthy / Warning / Danger)
+                        Label:
+                            id: status_label
+                            text: "● Healthy"
+                            font_size: sp(14)
+                            color: get_color_from_hex("#4CAF50")
+                            halign: "center"
+                            text_size: self.size
+
+                        # Progress bar — fills up as you approach your limit
+                        MDProgressBar:
+                            id: progress_bar
+                            value: 0
+                            max: 100
+                            size_hint_y: None
+                            height: dp(6)
+
+                # ── Stats row: session / streak / limit ───────────
+                GridLayout:
+                    cols: 3
+                    size_hint_y: None
+                    height: dp(90)
+                    spacing: dp(10)
+
+                    MDCard:
+                        radius: [14]
+                        md_bg_color: get_color_from_hex("#12122E")
+                        BoxLayout:
+                            orientation: "vertical"
+                            padding: [dp(8), dp(10)]
+                            spacing: dp(2)
+                            Label:
+                                text: "Session"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#7070AA")
+                                halign: "center"
+                                text_size: self.size
+                            Label:
+                                id: session_label
+                                text: "00:00"
+                                font_size: sp(16)
+                                bold: True
+                                color: get_color_from_hex("#E0E0FF")
+                                halign: "center"
+                                text_size: self.size
+
+                    MDCard:
+                        radius: [14]
+                        md_bg_color: get_color_from_hex("#12122E")
+                        BoxLayout:
+                            orientation: "vertical"
+                            padding: [dp(8), dp(10)]
+                            spacing: dp(2)
+                            Label:
+                                text: "Streak 🔥"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#7070AA")
+                                halign: "center"
+                                text_size: self.size
+                            Label:
+                                id: streak_label
+                                text: "0 days"
+                                font_size: sp(16)
+                                bold: True
+                                color: get_color_from_hex("#FFB74D")
+                                halign: "center"
+                                text_size: self.size
+
+                    MDCard:
+                        radius: [14]
+                        md_bg_color: get_color_from_hex("#12122E")
+                        BoxLayout:
+                            orientation: "vertical"
+                            padding: [dp(8), dp(10)]
+                            spacing: dp(2)
+                            Label:
+                                text: "Daily Limit"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#7070AA")
+                                halign: "center"
+                                text_size: self.size
+                            Label:
+                                id: limit_label
+                                text: "3h"
+                                font_size: sp(16)
+                                bold: True
+                                color: get_color_from_hex("#E0E0FF")
+                                halign: "center"
+                                text_size: self.size
+
+                # ── Take a break button ───────────────────────────
+                MDRaisedButton:
+                    id: break_btn
+                    text: "🌿   Take a Break Now"
+                    size_hint_x: 1
+                    size_hint_y: None
+                    height: dp(52)
+                    md_bg_color: get_color_from_hex("#7B7BFF")
+                    font_size: sp(15)
+                    on_release: app.take_break()
+
+                # ── ML Prediction card ───────────────────────────
+                # Shows scikit-learn prediction of today's likely total
+                MDCard:
+                    radius: [14]
+                    md_bg_color: get_color_from_hex("#0E1A2E")
+                    size_hint_y: None
+                    height: dp(72)
+                    BoxLayout:
+                        padding: [dp(14), dp(10)]
+                        spacing: dp(10)
+                        Label:
+                            id: ml_emoji
+                            text: "📊"
+                            font_size: sp(22)
+                            size_hint_x: None
+                            width: dp(32)
+                        BoxLayout:
+                            orientation: "vertical"
+                            spacing: dp(2)
+                            Label:
+                                text: "ML Prediction"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#555577")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                id: ml_label
+                                text: "Analysing your patterns..."
+                                font_size: sp(12)
+                                color: get_color_from_hex("#AAAACC")
+                                halign: "left"
+                                text_size: self.size
+                                valign: "middle"
+
+                # ── Dynamic insight message ───────────────────────
+                MDCard:
+                    radius: [14]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(60)
+                    BoxLayout:
+                        padding: [dp(14), dp(10)]
+                        spacing: dp(10)
+                        Label:
+                            text: "📊"
+                            font_size: sp(22)
+                            size_hint_x: None
+                            width: dp(32)
+                        Label:
+                            id: insight_label
+                            text: "You're doing great today! 🌟"
+                            font_size: sp(13)
+                            color: get_color_from_hex("#E0E0FF")
+                            halign: "left"
+                            text_size: self.size
+                            valign: "middle"
+
+                # ── Wellness tip card ─────────────────────────────
+                # Tip rotates every 25 seconds
+                MDCard:
+                    radius: [14]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(80)
+                    BoxLayout:
+                        padding: [dp(14), dp(12)]
+                        spacing: dp(10)
+                        Label:
+                            id: tip_emoji
+                            text: "💡"
+                            font_size: sp(26)
+                            size_hint_x: None
+                            width: dp(36)
+                        Label:
+                            id: tip_label
+                            text: "Try the 20-20-20 rule: every 20 min, look 20 feet away for 20 seconds."
+                            font_size: sp(12)
+                            color: get_color_from_hex("#AAAACC")
+                            text_size: self.width - dp(60), None
+                            halign: "left"
+                            valign: "middle"

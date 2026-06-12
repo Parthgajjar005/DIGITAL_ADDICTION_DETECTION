@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Digital Detox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div id="app">
+  <div class="phone-frame">
+
+    <!-- ══════════════════════════════════════════════════════════
+         LOGIN SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-login" class="screen">
+      <div class="scroll-area" style="padding-top:0">
+        <div class="auth-hero">
+          <span class="hero-emoji">🧠</span>
+          <h1>Digital Detox</h1>
+          <p>Take back control of your screen time</p>
+        </div>
+
+        <div class="auth-form">
+          <div class="input-group">
+            <span class="icon">👤</span>
+            <input id="login-username" type="text" placeholder="Username" autocomplete="username">
+          </div>
+          <div class="input-group">
+            <span class="icon">🔒</span>
+            <input id="login-password" type="password" placeholder="Password" autocomplete="current-password">
+            <button class="toggle-pw" id="toggle-login-pw">👁️</button>
+          </div>
+          <div class="error-msg" id="login-error"></div>
+          <button class="btn btn-primary" id="btn-login" data-label="Sign In">Sign In</button>
+          <div class="auth-divider">
+            Don't have an account? <a id="link-to-register">Sign Up</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         REGISTER SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-register" class="screen">
+      <div class="nav-bar">
+        <button class="btn-icon" id="link-to-login">←</button>
+        <span class="nav-title">Create Account</span>
+      </div>
+      <div class="scroll-area">
+        <div style="text-align:center;padding:16px 0 24px">
+          <span style="font-size:48px;display:block;margin-bottom:8px;animation:float 3s ease-in-out infinite">✨</span>
+          <p>Start your detox journey today</p>
+        </div>
+
+        <div class="input-group">
+          <span class="icon">😊</span>
+          <input id="register-name" type="text" placeholder="Full Name" autocomplete="name">
+        </div>
+        <div class="input-group">
+          <span class="icon">👤</span>
+          <input id="register-username" type="text" placeholder="Username (min 3 chars)" autocomplete="username">
+        </div>
+        <div class="input-group">
+          <span class="icon">🔒</span>
+          <input id="register-password" type="password" placeholder="Password (min 6 chars)" autocomplete="new-password">
+          <button class="toggle-pw" id="toggle-reg-pw">👁️</button>
+        </div>
+        <div class="input-group">
+          <span class="icon">🔒</span>
+          <input id="register-confirm" type="password" placeholder="Confirm Password" autocomplete="new-password">
+          <button class="toggle-pw" id="toggle-reg-confirm">👁️</button>
+        </div>
+        <div class="error-msg" id="register-error"></div>
+        <button class="btn btn-primary" id="btn-register" data-label="Create Account">Create Account</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         ONBOARDING QUIZ SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-onboarding" class="screen">
+      <div class="quiz-header">
+        <h2 style="font-size:17px">Habit Check-In</h2>
+        <div class="quiz-progress-wrap">
+          <span class="quiz-step-text" id="quiz-step-text">Question 1 of 6</span>
+          <div class="progress-track" style="flex:1">
+            <div class="progress-fill" id="quiz-progress-fill" style="width:16%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-question-area">
+        <span class="quiz-emoji" id="quiz-emoji">📱</span>
+        <h2 id="quiz-question">How many hours do you typically spend on your phone per day?</h2>
+      </div>
+
+      <div class="quiz-options" id="quiz-options"></div>
+
+      <div class="quiz-footer">
+        <button class="btn btn-ghost" id="btn-quiz-back" disabled>← Back</button>
+        <button class="btn btn-primary" id="btn-quiz-next" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         RESULT SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-result" class="screen">
+      <div class="scroll-area">
+        <div class="result-hero">
+          <div class="label-sm">Your Addiction Risk</div>
+          <div class="result-risk-label" id="result-risk-label">Moderate</div>
+          <div class="progress-track" style="margin:12px 0 6px">
+            <div class="progress-fill" id="result-risk-fill" style="width:50%"></div>
+          </div>
+          <div style="font-size:12px;color:var(--text3)" id="result-score">Score: 9 / 18</div>
+        </div>
+
+        <!-- Risk meter -->
+        <div style="padding:0 4px;margin-bottom:20px">
+          <div class="risk-meter">
+            <div class="risk-needle" id="risk-needle" style="left:50%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px">
+            <span style="font-size:10px;color:var(--safe)">Low</span>
+            <span style="font-size:10px;color:var(--warn)">Moderate</span>
+            <span style="font-size:10px;color:var(--danger)">Critical</span>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:flex-start">
+          <span style="font-size:24px">💬</span>
+          <p id="result-message" style="font-size:13px;line-height:1.6">
+            Some habits to watch. Small changes make a big difference.
+          </p>
+        </div>
+
+        <!-- Limits -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="label-sm" style="margin-bottom:12px">Your Personalised Limits</div>
+          <div class="result-limits">
+            <div class="limit-item">
+              <div style="font-size:11px;color:var(--warn)">⚠️ Warning at</div>
+              <div class="limit-val" style="color:var(--warn)" id="result-warn-limit">2h</div>
+            </div>
+            <div class="limit-item">
+              <div style="font-size:11px;color:var(--danger)">🚨 Danger at</div>
+              <div class="limit-val" style="color:var(--danger)" id="result-danger-limit">4h</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-start-journey">
+          Start My Detox Journey 🚀
+        </button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         DASHBOARD SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-dashboard" class="screen">
+      <!-- Top bar -->
+      <div style="padding:14px 18px 0;flex-shrink:0">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:12px;color:var(--text3)" id="dash-greeting">Good morning 👋</div>
+            <div style="font-size:18px;font-weight:700" id="dash-name">User</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn-icon" id="btn-go-history" title="History">📊</button>
+            <button class="btn-icon" id="btn-go-settings" title="Settings">⚙️</button>
+            <button class="btn-icon" id="btn-logout" title="Sign out">🚪</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-area">
+        <!-- Main clock card -->
+        <div class="card card-lg" style="text-align:center;margin-bottom:14px">
+          <div class="label-sm" style="margin-bottom:8px">Today's Screen Time</div>
+          <div class="big-clock" id="dash-clock" data-level="0">00:00:00</div>
+          <div style="margin:10px 0 12px">
+            <span class="badge safe" id="dash-badge">● Healthy</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="dash-progress" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-grid" style="margin-bottom:14px">
+          <div class="stat-card">
+            <div class="stat-lbl">Session</div>
+            <div class="stat-val" id="stat-session">0:00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Streak 🔥</div>
+            <div class="stat-val" id="stat-streak" style="color:var(--warn)">0 days</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Limit</div>
+            <div class="stat-val" id="stat-limit">4h 0m</div>
+          </div>
+        </div>
+
+        <!-- Break button -->
+        <button class="btn btn-primary" id="btn-break" style="margin-bottom:14px">
+          🌿 &nbsp;Take a Break Now
+        </button>
+
+        <!-- Insight -->
+        <div class="insight-bar" style="margin-bottom:14px">
+          <span style="font-size:20px">📊</span>
+          <span id="dash-insight">You're doing great today! 🌟</span>
+        </div>
+
+        <!-- Top Apps (Digital Wellbeing style) -->
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="label-sm">App Usage Today</div>
+            <span style="font-size:11px;color:var(--text3)">Live</span>
+          </div>
+          <div id="top-apps-list">
+            <div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">
+              Tracking apps in background...
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip -->
+        <div class="tip-card" id="tip-card">
+          <span class="tip-emoji" id="tip-emoji">💡</span>
+          <span class="tip-text" id="tip-text">
+            Try the 20-20-20 rule: every 20 min, look 20 feet away for 20 seconds.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         HISTORY SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-history" class="screen">
+      <div class="nav-bar">
+        <button class="btn-icon" id="btn-history-back">←</button>
+        <span class="nav-title">Weekly History</span>
+      </div>
+
+      <div class="scroll-area">
+        <!-- Streak -->
+        <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          <span style="font-size:36px">🔥</span>
+          <div>
+            <div style="font-size:20px;font-weight:700;color:var(--warn)" id="hist-streak">0 day streak</div>
+            <div style="font-size:12px;color:var(--text3)">Consecutive days under your limit</div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="label-sm" style="margin-bottom:14px">Last 7 Days</div>
+          <div class="bar-chart" id="bar-chart"></div>
+        </div>
+
+        <!-- Average -->
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <div style="font-size:13px;color:var(--text2)">Weekly Average</div>
+            <div style="font-size:11px;color:var(--text3)">Per active day</div>
+          </div>
+          <div style="font-size:22px;font-weight:700;color:var(--accent)" id="hist-avg">0h 0m</div>
+        </div>
+
+        <!-- Top apps today -->
+        <div class="card" id="hist-top-apps" style="display:none">
+          <div class="label-sm" style="margin-bottom:12px">Today's App Usage</div>
+          <div id="top-apps-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SETTINGS SCREEN
+    ══════════════════════════════════════════════════════════════ -->
+    <div id="screen-settings" class="screen">
+      <div class="nav-bar">
+        <button class="btn-icon" id="btn-settings-back">←</button>
+        <span class="nav-title">Settings</span>
+      </div>
+
+      <div class="scroll-area">
+        <!-- Warning slider -->
+        <div class="slider-row" style="margin-bottom:12px">
+          <div class="slider-header">
+            <span>⚠️ &nbsp;Warning Alert</span>
+            <span class="slider-val" id="warn-val" style="color:var(--warn)">2h</span>
+          </div>
+          <input type="range" id="warn-slider" min="0.5" max="6" step="0.5" value="2">
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:10px;color:var(--text3)">0.5h</span>
+            <span style="font-size:10px;color:var(--text3)">6h</span>
+          </div>
+        </div>
+
+        <!-- Danger slider -->
+        <div class="slider-row" style="margin-bottom:12px">
+          <div class="slider-header">
+            <span>🚨 &nbsp;Danger Alert</span>
+            <span class="slider-val" id="danger-val" style="color:var(--danger)">4h</span>
+          </div>
+          <input type="range" id="danger-slider" min="1" step="0.5" max="12" value="4">
+          <div style="display:flex;justify-content:space-between;margin-top:4px">
+            <span style="font-size:10px;color:var(--text3)">1h</span>
+            <span style="font-size:10px;color:var(--text3)">12h</span>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-row" style="margin-bottom:12px">
+          <div class="row-left">
+            <span class="row-icon">🔔</span>
+            <div>
+              <div style="font-size:14px">Push Notifications</div>
+              <div style="font-size:11px;color:var(--text3)">Alerts when limits are reached</div>
+            </div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notif-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Retake quiz -->
+        <div class="settings-row" style="margin-bottom:12px;cursor:pointer" id="btn-retake-quiz">
+          <div class="row-left">
+            <span class="row-icon">🧠</span>
+            <div>
+              <div style="font-size:14px">Retake Habit Quiz</div>
+              <div style="font-size:11px;color:var(--text3)">Recalculate your limits</div>
+            </div>
+          </div>
+          <span style="color:var(--text3)">›</span>
+        </div>
+
+        <!-- Account -->
+        <div class="settings-row" style="margin-bottom:20px">
+          <div class="row-left">
+            <span class="row-icon">👤</span>
+            <div style="font-size:13px;color:var(--text2)" id="settings-account">user</div>
+          </div>
+        </div>
+
+        <!-- Logout -->
+        <button class="btn btn-danger" id="btn-logout-settings">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         MODAL (bottom sheet)
+    ══════════════════════════════════════════════════════════════ -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title" id="modal-title">Alert</div>
+        <div class="modal-text"  id="modal-text">Message</div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+  </div><!-- .phone-frame -->
+</div><!-- #app -->
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

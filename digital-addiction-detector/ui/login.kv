@@ -1,0 +1,175 @@
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+#:import AppLogo logo.AppLogo
+
+<LoginScreen>:
+    name: "login"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Purple accent bar at very top
+        Widget:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # ── LOGO SECTION — fixed, always visible ─────────────────
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: dp(210)
+            padding: [dp(20), dp(16), dp(20), dp(0)]
+            spacing: dp(8)
+
+            # Canvas-drawn logo (no emoji, no image file needed)
+            AppLogo:
+                size_hint_y: None
+                height: dp(100)
+
+            # App name text
+            Label:
+                text: "Digital Detox"
+                font_size: sp(28)
+                bold: True
+                color: get_color_from_hex("#E0E0FF")
+                halign: "center"
+                valign: "middle"
+                size_hint_y: None
+                height: dp(38)
+                text_size: self.width, dp(38)
+
+            # Tagline
+            Label:
+                text: "Take back control of your screen time"
+                font_size: sp(13)
+                color: get_color_from_hex("#7070AA")
+                halign: "center"
+                valign: "middle"
+                size_hint_y: None
+                height: dp(22)
+                text_size: self.width, dp(22)
+
+        # ── FORM SECTION — scrollable ─────────────────────────────
+        ScrollView:
+            do_scroll_x: False
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [dp(22), dp(8), dp(22), dp(30)]
+                spacing: dp(14)
+
+                # Login card
+                MDCard:
+                    size_hint_y: None
+                    height: dp(278)
+                    radius: [20]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    elevation: 6
+                    padding: dp(22)
+
+                    BoxLayout:
+                        orientation: "vertical"
+                        spacing: dp(12)
+
+                        Label:
+                            text: "Welcome Back"
+                            font_size: sp(17)
+                            bold: True
+                            color: get_color_from_hex("#E0E0FF")
+                            halign: "left"
+                            valign: "middle"
+                            size_hint_y: None
+                            height: dp(28)
+                            text_size: self.width, dp(28)
+
+                        MDTextField:
+                            id: username_field
+                            hint_text: "Username"
+                            icon_left: "account-outline"
+                            mode: "rectangle"
+                            font_size: sp(14)
+                            on_text_validate: password_field.focus = True
+
+                        MDTextField:
+                            id: password_field
+                            hint_text: "Password"
+                            icon_left: "lock-outline"
+                            password: True
+                            mode: "rectangle"
+                            font_size: sp(14)
+                            on_text_validate: app.do_login()
+
+                        # Error message shown in red on failed login
+                        Label:
+                            id: error_label
+                            text: ""
+                            font_size: sp(12)
+                            color: get_color_from_hex("#EF5350")
+                            halign: "center"
+                            size_hint_y: None
+                            height: dp(18)
+                            text_size: self.width, dp(18)
+
+                        MDRaisedButton:
+                            text: "Sign In"
+                            size_hint_x: 1
+                            size_hint_y: None
+                            height: dp(48)
+                            md_bg_color: get_color_from_hex("#7B7BFF")
+                            font_size: sp(15)
+                            on_release: app.do_login()
+
+                # Feature badges
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(26)
+                    spacing: dp(4)
+                    Label:
+                        text: "Smart Alerts"
+                        font_size: sp(11)
+                        color: get_color_from_hex("#555577")
+                        halign: "center"
+                        text_size: self.size
+                    Label:
+                        text: "Weekly Stats"
+                        font_size: sp(11)
+                        color: get_color_from_hex("#555577")
+                        halign: "center"
+                        text_size: self.size
+                    Label:
+                        text: "Streaks"
+                        font_size: sp(11)
+                        color: get_color_from_hex("#555577")
+                        halign: "center"
+                        text_size: self.size
+
+                # Register link
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(36)
+                    spacing: dp(4)
+                    Label:
+                        text: "Don't have an account?"
+                        font_size: sp(13)
+                        color: get_color_from_hex("#7070AA")
+                        halign: "right"
+                        text_size: self.size
+                    MDFlatButton:
+                        text: "Sign Up"
+                        theme_text_color: "Custom"
+                        text_color: get_color_from_hex("#7B7BFF")
+                        font_size: sp(13)
+                        on_release: app.go_register()

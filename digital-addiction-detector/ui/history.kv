@@ -1,0 +1,140 @@
+# history.kv
+# Weekly history screen — shows a bar chart of the last 7 days,
+# the user's current streak, and their weekly average.
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<HistoryScreen>:
+    name: "history"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # Back button + title
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            padding: [dp(8), 0]
+            MDIconButton:
+                icon: "arrow-left"
+                theme_text_color: "Custom"
+                text_color: get_color_from_hex("#9090CC")
+                on_release: app.go_dashboard()
+            Label:
+                text: "Weekly History"
+                font_size: sp(20)
+                bold: True
+                color: get_color_from_hex("#E0E0FF")
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+        # ── Streak card ──────────────────────────────────────────
+        MDCard:
+            size_hint: 0.92, None
+            height: dp(80)
+            pos_hint: {"center_x": 0.5}
+            radius: [16]
+            md_bg_color: get_color_from_hex("#12122E")
+            elevation: 4
+            BoxLayout:
+                padding: dp(16)
+                spacing: dp(12)
+                Label:
+                    text: "🔥"
+                    font_size: sp(32)
+                    size_hint_x: None
+                    width: dp(44)
+                BoxLayout:
+                    orientation: "vertical"
+                    spacing: dp(2)
+                    Label:
+                        id: streak_label
+                        text: "0 day streak"
+                        font_size: sp(18)
+                        bold: True
+                        color: get_color_from_hex("#FFB74D")
+                        halign: "left"
+                        text_size: self.size
+                    Label:
+                        text: "Consecutive days under your limit"
+                        font_size: sp(11)
+                        color: get_color_from_hex("#7070AA")
+                        halign: "left"
+                        text_size: self.size
+
+        Widget:
+            size_hint_y: None
+            height: dp(10)
+
+        # ── Bar chart card ───────────────────────────────────────
+        # The actual bars are drawn in Python (BarChart widget)
+        MDCard:
+            size_hint: 0.92, 1
+            pos_hint: {"center_x": 0.5}
+            radius: [16]
+            md_bg_color: get_color_from_hex("#12122E")
+            elevation: 4
+            BoxLayout:
+                orientation: "vertical"
+                padding: dp(16)
+                spacing: dp(8)
+                Label:
+                    text: "Last 7 Days"
+                    font_size: sp(12)
+                    color: get_color_from_hex("#7070AA")
+                    halign: "left"
+                    size_hint_y: None
+                    height: dp(20)
+                    text_size: self.size
+                # Chart bars are added here dynamically
+                BoxLayout:
+                    id: chart_container
+                    size_hint_y: 1
+
+        Widget:
+            size_hint_y: None
+            height: dp(10)
+
+        # ── Weekly average card ──────────────────────────────────
+        MDCard:
+            size_hint: 0.92, None
+            height: dp(64)
+            pos_hint: {"center_x": 0.5}
+            radius: [16]
+            md_bg_color: get_color_from_hex("#12122E")
+            BoxLayout:
+                padding: [dp(16), dp(8)]
+                Label:
+                    text: "Weekly Average"
+                    font_size: sp(13)
+                    color: get_color_from_hex("#7070AA")
+                Label:
+                    id: avg_label
+                    text: "0h 0m"
+                    font_size: sp(18)
+                    bold: True
+                    color: get_color_from_hex("#7B7BFF")
+                    halign: "right"
+                    text_size: self.size
+
+        Widget:
+            size_hint_y: None
+            height: dp(16)

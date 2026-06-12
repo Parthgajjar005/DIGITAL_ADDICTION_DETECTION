@@ -1,0 +1,120 @@
+# onboarding.kv
+# The habit quiz screen — shown once after registration.
+# Displays one question at a time with multiple choice options.
+# Options are injected dynamically from Python (see main.py).
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<OnboardingScreen>:
+    name: "onboarding"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # ── Progress header ──────────────────────────────────────
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: dp(56)
+            padding: [dp(20), dp(10)]
+            spacing: dp(6)
+
+            BoxLayout:
+                Label:
+                    id: step_label
+                    text: "Question 1 of 6"
+                    font_size: sp(12)
+                    color: get_color_from_hex("#7070AA")
+                    halign: "left"
+                    text_size: self.size
+
+            # Progress bar showing how far through the quiz we are
+            MDProgressBar:
+                id: quiz_progress
+                value: 16
+                max: 100
+
+        # ── Question area ────────────────────────────────────────
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: dp(140)
+            padding: [dp(20), dp(8)]
+            spacing: dp(8)
+
+            # Big emoji above the question
+            Label:
+                id: q_emoji
+                text: "📱"
+                font_size: sp(52)
+                halign: "center"
+                size_hint_y: None
+                height: dp(68)
+
+            Label:
+                id: q_text
+                text: "Loading question..."
+                font_size: sp(16)
+                bold: True
+                color: get_color_from_hex("#E0E0FF")
+                halign: "center"
+                text_size: self.width - dp(40), None
+                size_hint_y: None
+                height: self.texture_size[1]
+
+        # ── Answer options (buttons added dynamically) ───────────
+        ScrollView:
+            do_scroll_x: False
+            BoxLayout:
+                id: options_box
+                orientation: "vertical"
+                padding: [dp(20), dp(8)]
+                spacing: dp(10)
+                size_hint_y: None
+                height: self.minimum_height
+
+        Widget:
+            size_hint_y: 1
+
+        # ── Navigation buttons ───────────────────────────────────
+        BoxLayout:
+            size_hint_y: None
+            height: dp(72)
+            padding: [dp(20), dp(10)]
+            spacing: dp(12)
+
+            # Back button (disabled on first question)
+            MDFlatButton:
+                id: back_btn
+                text: "← Back"
+                theme_text_color: "Custom"
+                text_color: get_color_from_hex("#7070AA")
+                disabled: True
+                on_release: app.quiz_back()
+
+            Widget:
+
+            # Next / See Results button
+            MDRaisedButton:
+                id: next_btn
+                text: "Next →"
+                md_bg_color: get_color_from_hex("#7B7BFF")
+                disabled: True   # disabled until user picks an option
+                on_release: app.quiz_next()

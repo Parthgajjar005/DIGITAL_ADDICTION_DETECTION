@@ -1,0 +1,223 @@
+# settings.kv
+# Settings screen — lets the user adjust their screen time limits,
+# toggle notifications, retake the quiz, or sign out.
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<SettingsScreen>:
+    name: "settings"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # Back button + title
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            padding: [dp(8), 0]
+            MDIconButton:
+                icon: "arrow-left"
+                theme_text_color: "Custom"
+                text_color: get_color_from_hex("#9090CC")
+                on_release: app.go_dashboard()
+            Label:
+                text: "Settings"
+                font_size: sp(20)
+                bold: True
+                color: get_color_from_hex("#E0E0FF")
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+        ScrollView:
+            do_scroll_x: False
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [dp(18), dp(8), dp(18), dp(24)]
+                spacing: dp(12)
+
+                # ── Warning threshold slider ──────────────────────
+                MDCard:
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(108)
+                    BoxLayout:
+                        orientation: "vertical"
+                        padding: dp(16)
+                        spacing: dp(8)
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(22)
+                            Label:
+                                text: "⚠️  Warning Alert"
+                                font_size: sp(13)
+                                color: get_color_from_hex("#FFB74D")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                id: warning_val
+                                text: "2.0h"
+                                font_size: sp(13)
+                                bold: True
+                                color: get_color_from_hex("#FFB74D")
+                                halign: "right"
+                                text_size: self.size
+                        MDSlider:
+                            id: warning_slider
+                            min: 0.5
+                            max: 6
+                            value: 2
+                            step: 0.5
+                            hint: False
+                            on_value: app.update_limits()
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(16)
+                            Label:
+                                text: "0.5h"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#555577")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                text: "6h"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#555577")
+                                halign: "right"
+                                text_size: self.size
+
+                # ── Danger threshold slider ───────────────────────
+                MDCard:
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(108)
+                    BoxLayout:
+                        orientation: "vertical"
+                        padding: dp(16)
+                        spacing: dp(8)
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(22)
+                            Label:
+                                text: "🚨  Danger Alert"
+                                font_size: sp(13)
+                                color: get_color_from_hex("#EF5350")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                id: danger_val
+                                text: "3.0h"
+                                font_size: sp(13)
+                                bold: True
+                                color: get_color_from_hex("#EF5350")
+                                halign: "right"
+                                text_size: self.size
+                        MDSlider:
+                            id: danger_slider
+                            min: 1
+                            max: 12
+                            value: 3
+                            step: 0.5
+                            hint: False
+                            on_value: app.update_limits()
+                        BoxLayout:
+                            size_hint_y: None
+                            height: dp(16)
+                            Label:
+                                text: "1h"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#555577")
+                                halign: "left"
+                                text_size: self.size
+                            Label:
+                                text: "12h"
+                                font_size: sp(10)
+                                color: get_color_from_hex("#555577")
+                                halign: "right"
+                                text_size: self.size
+
+                # ── Notifications toggle ──────────────────────────
+                MDCard:
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(64)
+                    BoxLayout:
+                        padding: [dp(16), dp(8)]
+                        Label:
+                            text: "🔔  Push Notifications"
+                            font_size: sp(14)
+                            color: get_color_from_hex("#E0E0FF")
+                        MDSwitch:
+                            id: notif_switch
+                            active: True
+                            size_hint_x: None
+                            width: dp(60)
+
+                # ── Retake quiz ───────────────────────────────────
+                MDCard:
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(64)
+                    BoxLayout:
+                        padding: [dp(16), dp(8)]
+                        Label:
+                            text: "🧠  Retake Habit Quiz"
+                            font_size: sp(14)
+                            color: get_color_from_hex("#E0E0FF")
+                        MDIconButton:
+                            icon: "chevron-right"
+                            theme_text_color: "Custom"
+                            text_color: get_color_from_hex("#7070AA")
+                            on_release: app.retake_quiz()
+
+                # ── Account info ──────────────────────────────────
+                MDCard:
+                    radius: [16]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    size_hint_y: None
+                    height: dp(64)
+                    BoxLayout:
+                        padding: [dp(16), dp(8)]
+                        Label:
+                            id: account_label
+                            text: "👤  Logged in as: user"
+                            font_size: sp(13)
+                            color: get_color_from_hex("#7070AA")
+                            halign: "left"
+                            text_size: self.size
+
+                # ── Sign out button ───────────────────────────────
+                MDRaisedButton:
+                    text: "Sign Out"
+                    size_hint_x: 1
+                    size_hint_y: None
+                    height: dp(48)
+                    md_bg_color: get_color_from_hex("#2A1A1A")
+                    theme_text_color: "Custom"
+                    text_color: get_color_from_hex("#EF5350")
+                    font_size: sp(14)
+                    on_release: app.do_logout()

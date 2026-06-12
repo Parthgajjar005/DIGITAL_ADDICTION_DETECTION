@@ -1,0 +1,82 @@
+# tasks.kv
+# Task manager screen — user apne daily tasks yahan add kar sakta hai.
+# Jab alert aata hai, toh pending tasks yaad dilaye jaate hain.
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<TasksScreen>:
+    name: "tasks"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # Header
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            padding: [dp(8), 0]
+            MDIconButton:
+                icon: "arrow-left"
+                theme_text_color: "Custom"
+                text_color: get_color_from_hex("#9090CC")
+                on_release: app.go_dashboard()
+            Label:
+                text: "My Tasks"
+                font_size: sp(20)
+                bold: True
+                color: get_color_from_hex("#E0E0FF")
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+        # Add task input row
+        BoxLayout:
+            size_hint_y: None
+            height: dp(64)
+            padding: [dp(16), dp(8)]
+            spacing: dp(10)
+
+            MDTextField:
+                id: task_input
+                hint_text: "Add a task (e.g. Read 10 pages)"
+                mode: "rectangle"
+                font_size: sp(14)
+                on_text_validate: app.add_task()
+
+            MDRaisedButton:
+                text: "Add"
+                size_hint_x: None
+                width: dp(70)
+                height: dp(44)
+                md_bg_color: get_color_from_hex("#7B7BFF")
+                on_release: app.add_task()
+
+        # Task list (populated from Python)
+        ScrollView:
+            do_scroll_x: False
+            BoxLayout:
+                id: tasks_list
+                orientation: "vertical"
+                padding: [dp(16), dp(4)]
+                spacing: dp(8)
+                size_hint_y: None
+                height: self.minimum_height
+
+        Widget:

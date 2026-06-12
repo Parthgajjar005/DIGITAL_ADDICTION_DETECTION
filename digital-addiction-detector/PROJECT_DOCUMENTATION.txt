@@ -1,0 +1,629 @@
+
+================================================================================
+        DIGITAL DETOX — COMPLETE PROJECT DOCUMENTATION
+        Screen Time Tracker & Digital Addiction Detection System
+================================================================================
+
+Written by: Kiro AI
+Project Type: Cross-Platform Mobile + Desktop Application
+Last Updated: April 2026
+
+================================================================================
+TABLE OF CONTENTS
+================================================================================
+
+  1. Project Overview
+  2. What Problem Does It Solve?
+  3. Technologies & Languages Used
+  4. Project Structure (All Files Explained)
+  5. How The App Works (Step by Step)
+  6. APIs Used & How They Are Connected
+  7. Key Features Explained
+  8. How To Build & Run
+  9. How To Build For Android (APK)
+  10. How To Build For iOS
+  11. Database / Storage System
+  12. Alert & Notification System
+  13. Motivational Notification System
+  14. Security (Password Hashing)
+  15. Future Improvements
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+Digital Detox is a mobile application that helps users track and reduce their
+screen time — similar to Android's "Digital Wellbeing" feature.
+
+The app:
+  - Tracks how long the user has been on their screen (counts up from 00:00:00)
+  - Sends motivational alerts at 1 hour, 2 hours, and 3 hours
+  - Shows a weekly history chart of screen time
+  - Has a habit quiz that personalises the user's limits
+  - Includes a task manager so users remember real-world tasks
+  - Runs on Android, iOS, Windows, macOS, and Linux
+
+================================================================================
+2. WHAT PROBLEM DOES IT SOLVE?
+================================================================================
+
+Digital addiction is a growing problem. People spend 4-8 hours per day on
+their phones without realising it. This app:
+
+  - Makes screen time VISIBLE (live timer on dashboard)
+  - Sends SMART alerts — not just "you've been on too long" but also
+    motivational quotes, task reminders, and time-based nudges
+  - Tracks HABITS over time (weekly chart, streak counter)
+  - Personalises limits based on the user's own habits (quiz)
+  - Works in the BACKGROUND — user doesn't need to keep the app open
+
+================================================================================
+3. TECHNOLOGIES & LANGUAGES USED
+================================================================================
+
+LANGUAGE: Python 3.10+
+  - Main programming language for all logic, UI, and backend
+
+UI FRAMEWORK: Kivy 2.3.1
+  - Open-source Python framework for building mobile apps
+  - Uses .kv files (KV Language) for UI layout — similar to XML/HTML
+  - Runs natively on Android, iOS, Windows, macOS, Linux
+  - Website: https://kivy.org
+
+UI COMPONENTS: KivyMD 1.2.0
+  - Material Design components for Kivy (buttons, cards, sliders, etc.)
+  - Gives the app a modern, professional look
+  - Website: https://kivymd.readthedocs.io
+
+WEB VERSION STACK (optional web interface):
+  - HTML5 — structure of the web pages
+  - CSS3 — styling, animations, dark theme design
+  - JavaScript (ES6 Modules) — interactivity and API calls
+  - Flask 3.1 — Python web server that serves the web version
+  - Flask-CORS — allows the web frontend to talk to the Flask backend
+
+SECURITY:
+  - bcrypt — password hashing library (passwords never stored in plain text)
+
+NOTIFICATIONS:
+  - Plyer 2.1.0 — cross-platform notification library
+    Works on Android, iOS, Windows, macOS, Linux
+
+BACKGROUND TRACKING (Desktop/Windows):
+  - psutil — detects which process is running
+  - pywin32 (win32gui, win32process) — detects the active foreground window
+  - pystray — system tray icon (app runs in background)
+  - pywebview — wraps the web UI in a native desktop window
+
+DATA STORAGE:
+  - JSON files — simple file-based storage (no database server needed)
+  - One file per user: data_username.json
+  - User accounts: users.json
+
+BUILD TOOL (for Android/iOS):
+  - Buildozer — packages Python/Kivy apps into APK (Android) or IPA (iOS)
+
+================================================================================
+4. PROJECT STRUCTURE (ALL FILES EXPLAINED)
+================================================================================
+
+digital-addiction-detector/
+│
+├── main.py                  ← ENTRY POINT for mobile app
+│                              Manages all screens, navigation, UI updates
+│                              Starts the tracker, handles alerts
+│
+├── server.py                ← Flask web server (for web version only)
+│                              Exposes REST API endpoints
+│                              Serves the web/index.html file
+│
+├── run.py                   ← Entry point for DESKTOP native app
+│                              Starts Flask + pywebview + system tray
+│
+├── tracker.py               ← Core screen time tracker
+│                              Background thread counts seconds
+│                              Fires alerts at 1h, 2h, 3h
+│
+├── storage.py               ← Data persistence layer
+│                              Saves/loads daily screen time per user
+│                              Calculates streaks
+│
+├── auth.py                  ← User authentication
+│                              Register, login, password hashing (bcrypt)
+│                              Saves user profiles to users.json
+│
+├── onboarding.py            ← Habit quiz logic
+│                              6 questions about phone habits
+│                              Computes risk score → personalised limits
+│
+├── motivations.py           ← Smart motivational content
+│                              Quotes, stickers, time-based messages
+│                              Task reminders for alerts
+│
+├── notifications.py         ← OS push notifications via Plyer
+│                              Motivational alerts (not just warnings)
+│
+├── app_tracker.py           ← Per-app usage tracking (Windows)
+│                              Uses win32 APIs to detect active window
+│                              Tracks time per application
+│
+├── tray_icon.py             ← System tray icon (desktop)
+│                              App runs in background, tray shows usage
+│
+├── buildozer.spec           ← Android/iOS build configuration
+│
+├── requirements.txt         ← All Python dependencies
+│
+├── users.json               ← User accounts database (auto-created)
+├── data_username.json       ← Per-user screen time data (auto-created)
+│
+├── ui/                      ← All screen layouts (KV Language)
+│   ├── login.kv             ← Login screen
+│   ├── register.kv          ← Registration screen
+│   ├── onboarding.kv        ← Habit quiz screen
+│   ├── result.kv            ← Quiz results screen
+│   ├── dashboard.kv         ← Main dashboard (live timer)
+│   ├── history.kv           ← Weekly history + bar chart
+│   ├── settings.kv          ← Settings (sliders, toggles)
+│   └── tasks.kv             ← Task manager screen
+│
+└── web/                     ← Web version (HTML/CSS/JS)
+    ├── index.html           ← Single Page Application shell
+    ├── css/
+    │   └── app.css          ← Full design system (dark theme)
+    └── js/
+        ├── app.js           ← Router + global state
+        ├── api.js           ← All Flask API calls
+        ├── auth.js          ← Login/register logic
+        ├── onboarding.js    ← Quiz + results
+        └── dashboard.js     ← Dashboard, history, settings
+
+================================================================================
+5. HOW THE APP WORKS (STEP BY STEP)
+================================================================================
+
+STEP 1 — USER OPENS APP
+  → Login screen appears
+  → User enters username + password
+  → auth.py checks credentials against users.json
+  → Password verified using bcrypt
+
+STEP 2 — FIRST TIME USER (after registration)
+  → Habit quiz shown (6 questions)
+  → onboarding.py calculates risk score (0-18)
+  → Based on score: Low / Moderate / High / Critical risk
+  → Personalised limits set (e.g. warning at 2h, danger at 3h)
+  → Results screen shows risk level + recommended limits
+  → User taps "Start My Detox Journey"
+
+STEP 3 — DASHBOARD
+  → ScreenTimeTracker starts in a background thread
+  → Timer counts UP from 00:00:00 every second
+  → Timer = (time already logged today) + (current session time)
+  → Progress bar fills toward the danger limit
+  → Status badge: green (safe) → orange (warning) → red (danger)
+  → Wellness tips rotate every 25 seconds
+
+STEP 4 — ALERTS FIRE
+  → At 1 hour: gentle motivational alert
+  → At 2 hours: warning with time-based nudge
+  → At 3 hours: urgent alert with task reminder
+  → Each alert fires ONCE per day (no spam)
+  → OS notification sent via Plyer
+  → In-app dialog shows: quote + sticker + message + task reminder
+
+STEP 5 — BREAK
+  → User taps "Take a Break Now"
+  → Tracker pauses (stop() called)
+  → Break dialog shown
+  → User taps "Resume" → tracker restarts
+
+STEP 6 — HISTORY
+  → storage.py reads last 7 days from data_username.json
+  → Bar chart drawn with Kivy canvas
+  → Streak calculated (consecutive days under limit)
+
+STEP 7 — APP CLOSES
+  → on_stop() called
+  → tracker.stop() saves current total to JSON
+  → Next time app opens, it loads today's saved time and continues
+
+================================================================================
+6. APIs USED & HOW THEY ARE CONNECTED
+================================================================================
+
+----------------------------------------------------------------------
+A. PLYER NOTIFICATION API
+----------------------------------------------------------------------
+  What it is: Cross-platform notification library
+  Used for:   Sending OS push notifications when screen time limits hit
+  How connected:
+    - Import: from plyer import notification
+    - Call: notification.notify(title, message, app_name, timeout)
+    - Works on: Android, iOS, Windows, macOS, Linux
+    - No API key needed — it's a local library
+  File: notifications.py
+
+----------------------------------------------------------------------
+B. FLASK REST API (Web Version Only)
+----------------------------------------------------------------------
+  What it is: Python web framework — creates HTTP endpoints
+  Used for:   Connecting the HTML/JS web frontend to Python backend
+  
+  Endpoints created in server.py:
+  
+    POST /api/register
+      → Registers a new user
+      → Body: { "username": "john", "password": "abc123", "name": "John" }
+      → Returns: { "ok": true, "message": "Account created!" }
+  
+    POST /api/login
+      → Logs in a user
+      → Body: { "username": "john", "password": "abc123" }
+      → Returns: { "ok": true, "user": { "name": "John", "onboarded": true } }
+  
+    GET /api/status?user=john
+      → Returns live screen time data for the user
+      → Returns: { "total": 3661, "status": "warning", "progress": 45.2,
+                   "streak": 3, "limit": 10800, "greeting": "Good morning" }
+  
+    GET /api/history?user=john
+      → Returns last 7 days of screen time
+      → Returns: { "weekly": [{"day": "Mon", "seconds": 3600}, ...],
+                   "streak": 3, "avg_seconds": 4200 }
+  
+    POST /api/onboarding/complete
+      → Saves quiz answers and computes profile
+      → Body: { "username": "john", "answers": [0, 2, 1, 3, 1, 2] }
+      → Returns: { "ok": true, "profile": { "risk": "Moderate", ... } }
+  
+    POST /api/break
+      → Pause or resume tracking
+      → Body: { "username": "john", "action": "stop" }
+  
+    POST /api/settings
+      → Update screen time limits
+      → Body: { "username": "john", "warning_hours": 2, "danger_hours": 3 }
+  
+  How JS connects to Flask:
+    - api.js uses fetch() to call each endpoint
+    - Example:
+        const res = await fetch("http://localhost:5000/api/status?user=john")
+        const data = await res.json()
+    - Flask-CORS allows cross-origin requests from the browser
+
+----------------------------------------------------------------------
+C. WIN32 API (Windows Desktop Only)
+----------------------------------------------------------------------
+  What it is: Windows system API for window management
+  Used for:   Detecting which app is currently in focus
+  Libraries:  pywin32 (win32gui, win32process)
+  How connected:
+    - win32gui.GetForegroundWindow() → gets the active window handle
+    - win32process.GetWindowThreadProcessId(hwnd) → gets the process ID
+    - psutil.Process(pid).name() → gets the app name from process ID
+  File: app_tracker.py
+  Note: Only works on Windows. On Android, uses Android UsageStats API.
+
+----------------------------------------------------------------------
+D. BCRYPT (Security)
+----------------------------------------------------------------------
+  What it is: Password hashing algorithm
+  Used for:   Storing passwords securely (never plain text)
+  How connected:
+    - Register: bcrypt.hashpw(password.encode(), bcrypt.gensalt())
+    - Login:    bcrypt.checkpw(password.encode(), stored_hash.encode())
+  File: auth.py
+  Note: Even if users.json is stolen, passwords cannot be read
+
+----------------------------------------------------------------------
+E. NO EXTERNAL API KEYS NEEDED
+----------------------------------------------------------------------
+  This app works completely OFFLINE.
+  No internet connection required for core features.
+  No paid APIs, no API keys, no subscriptions.
+
+================================================================================
+7. KEY FEATURES EXPLAINED
+================================================================================
+
+LIVE TIMER (counts up from 00:00:00)
+  - tracker.py runs a background thread (daemon=True)
+  - Every second: checks if day changed, checks alert thresholds
+  - get_today_total() = base_today (from storage) + current session seconds
+  - Kivy Clock.schedule_interval() updates the UI every 1 second
+  - On app close: tracker.stop() saves total to JSON
+
+HABIT QUIZ & PERSONALISATION
+  - 6 questions, each with 4 options (weights: 0, 1, 2, 3)
+  - Total score out of 18
+  - Score < 25% → Low risk → limits: warn 3h, danger 5h
+  - Score 25-50% → Moderate → limits: warn 2h, danger 3h
+  - Score 50-75% → High → limits: warn 1.5h, danger 2.5h
+  - Score > 75% → Critical → limits: warn 1h, danger 2h
+
+STREAK SYSTEM
+  - Every day when app closes, today's total is saved
+  - Streak = consecutive days where total <= danger limit
+  - Calculated in storage.py → log_day()
+
+MOTIVATIONAL ALERTS (3 layers)
+  Layer 1 — OS Notification (Plyer):
+    Sent even when app is in background
+    Contains: quote + time-based message + task reminder
+  
+  Layer 2 — In-App Dialog (Kivy MDDialog):
+    Shown when app is open
+    Contains: sticker emoji + quote + nudge + task
+    Buttons: Dismiss / Take Break
+  
+  Layer 3 — Time-Based Intelligence (motivations.py):
+    Morning alerts are different from evening alerts
+    Pending tasks are included in the alert message
+
+BAR CHART (History Screen)
+  - Drawn using Kivy canvas (no external chart library needed)
+  - Each bar is a BoxLayout with a RoundedRectangle canvas instruction
+  - Color: blue (safe) → orange (halfway) → red (over limit)
+  - Heights are proportional to max value in the week
+
+================================================================================
+8. HOW TO BUILD & RUN
+================================================================================
+
+REQUIREMENTS:
+  Python 3.10 or higher
+  pip (Python package manager)
+
+INSTALL DEPENDENCIES:
+  pip install kivy[base]==2.3.1 kivymd==1.2.0 plyer psutil bcrypt
+  pip install flask flask-cors pywebview pystray pillow pywin32
+
+RUN MOBILE APP (Kivy window):
+  cd digital-addiction-detector
+  python main.py
+
+RUN WEB VERSION (browser):
+  cd digital-addiction-detector
+  python server.py
+  Then open: http://localhost:5000
+
+RUN DESKTOP NATIVE APP (with tray icon):
+  cd digital-addiction-detector
+  python run.py
+
+================================================================================
+9. HOW TO BUILD FOR ANDROID (APK)
+================================================================================
+
+REQUIREMENTS:
+  - Linux or macOS (Buildozer does not work on Windows directly)
+  - Use WSL (Windows Subsystem for Linux) on Windows
+
+INSTALL BUILDOZER:
+  pip install buildozer
+
+INITIALIZE (first time only):
+  cd digital-addiction-detector
+  buildozer init   ← creates buildozer.spec (already included)
+
+BUILD DEBUG APK:
+  buildozer android debug
+
+BUILD RELEASE APK (for Play Store):
+  buildozer android release
+
+DEPLOY TO CONNECTED PHONE:
+  buildozer android debug deploy run
+
+APK LOCATION AFTER BUILD:
+  digital-addiction-detector/bin/digitaldetox-1.0-debug.apk
+
+ANDROID PERMISSIONS (in buildozer.spec):
+  android.permissions = RECEIVE_BOOT_COMPLETED, VIBRATE,
+                        POST_NOTIFICATIONS, PACKAGE_USAGE_STATS
+
+NOTE: PACKAGE_USAGE_STATS requires manual permission grant by user
+in Settings → Digital Wellbeing on Android.
+
+================================================================================
+10. HOW TO BUILD FOR iOS
+================================================================================
+
+REQUIREMENTS:
+  - macOS only (Apple requirement)
+  - Xcode installed
+  - Apple Developer account ($99/year for App Store)
+
+INSTALL KIVY-IOS:
+  pip install kivy-ios
+
+BUILD:
+  toolchain build python3 kivy
+  toolchain create DigitalDetox /path/to/digital-addiction-detector
+  open DigitalDetox-ios/DigitalDetox.xcodeproj
+
+Then build and deploy from Xcode.
+
+================================================================================
+11. DATABASE / STORAGE SYSTEM
+================================================================================
+
+No traditional database (no MySQL, SQLite, MongoDB).
+Uses simple JSON files — easy to understand, no setup needed.
+
+FILE: users.json
+  Stores all user accounts.
+  Example:
+  {
+    "john": {
+      "name": "John Doe",
+      "password": "$2b$12$hashedpassword...",
+      "onboarded": true,
+      "profile": {
+        "risk": "Moderate",
+        "warning_hours": 2.0,
+        "danger_hours": 3.0,
+        "score": 9,
+        "max_score": 18
+      },
+      "tasks": [
+        {"name": "Read 10 pages", "done": false},
+        {"name": "Go for a walk", "done": true}
+      ]
+    }
+  }
+
+FILE: data_john.json (one per user)
+  Stores daily screen time history.
+  Example:
+  {
+    "daily_log": {
+      "2026-04-20": 5400,
+      "2026-04-21": 3600,
+      "2026-04-22": 7200
+    },
+    "streak": 2
+  }
+
+FILE: appusage_john_2026-04-21.json (Windows only)
+  Stores per-app usage for that day.
+  Example:
+  {
+    "chrome": 3600,
+    "discord": 1800,
+    "code": 7200
+  }
+
+================================================================================
+12. ALERT & NOTIFICATION SYSTEM
+================================================================================
+
+HOW ALERTS WORK:
+
+  tracker.py runs a background thread.
+  Every second it calls _check_alerts().
+  
+  _check_alerts() checks:
+    total_hours = get_today_total() / 3600
+    
+    For each threshold in [1h, 2h, 3h]:
+      if total_hours >= threshold AND threshold not already fired today:
+        fire the alert
+        mark threshold as fired (so it doesn't repeat)
+
+  Alert fires → calls alert_callback(hours_reached, total_seconds)
+  
+  In main.py, _on_alert() is the callback:
+    1. Calls send_motivational_alert() → OS notification via Plyer
+    2. Schedules _show_motivational_dialog() on main thread via Clock
+
+WHY Clock.schedule_once()?
+  The tracker runs on a background thread.
+  Kivy UI can only be updated from the main thread.
+  Clock.schedule_once() safely moves the dialog call to the main thread.
+
+================================================================================
+13. MOTIVATIONAL NOTIFICATION SYSTEM
+================================================================================
+
+motivations.py contains:
+
+  QUOTES (20 entries) — Hindi + English mix
+    Each quote has a sticker emoji + motivational text
+    Example: ("🔥", "Your future self is watching you right now. Make them proud.")
+
+  TIME_MESSAGES (4 time periods)
+    morning   → "Subah ka waqt bahut precious hai..."
+    afternoon → "Dopahar ho gayi — thoda break lo..."
+    evening   → "Shaam ka waqt family ke liye hai..."
+    night     → "Raat ko screen dekhna neend kharab karta hai..."
+
+  TASK_REMINDERS (5 templates)
+    Used when user has no specific tasks set
+    Example: "Phone rakh ke pehle apna task complete karo"
+
+  PRAISE_MESSAGES (5 entries)
+    Sent at end of day when user stayed under limit
+    Positive reinforcement — rewards good behaviour
+
+  get_motivational_alert(hours_reached, user_tasks):
+    Picks random quote + time message + task reminder
+    Returns dict with: sticker, quote, message, task, urgency
+
+ALERT ESCALATION:
+  1 hour  → urgency: "gentle"  → soft tone, encouraging
+  2 hours → urgency: "warning" → firmer, suggests break
+  3 hours → urgency: "urgent"  → strong, task reminder included
+
+================================================================================
+14. SECURITY (PASSWORD HASHING)
+================================================================================
+
+Passwords are NEVER stored in plain text.
+
+HOW IT WORKS:
+  1. User registers with password "mypassword123"
+  2. bcrypt generates a random "salt" (random string)
+  3. bcrypt hashes: hash("mypassword123" + salt) = "$2b$12$abc..."
+  4. Only the hash is saved to users.json
+
+  When user logs in:
+  1. User enters "mypassword123"
+  2. bcrypt.checkpw("mypassword123", stored_hash) → True or False
+  3. The original password is never recovered — only verified
+
+WHY THIS MATTERS:
+  Even if someone steals users.json, they cannot read any passwords.
+  bcrypt is specifically designed to be slow (prevents brute force attacks).
+
+================================================================================
+15. FUTURE IMPROVEMENTS
+================================================================================
+
+1. WEATHER API INTEGRATION
+   Connect to OpenWeatherMap API (free tier)
+   When alert fires: "It's sunny outside — go for a walk instead! ☀️ 22°C"
+   API: https://openweathermap.org/api
+   How: fetch("https://api.openweathermap.org/data/2.5/weather?q=city&appid=KEY")
+
+2. SCHEDULED FOCUS HOURS
+   User sets "focus time" (e.g. 9am-12pm)
+   During focus hours: no alerts, but still tracking
+   After focus hours: summary notification
+
+3. WEEKLY EMAIL REPORT
+   Use smtplib (Python built-in) to send weekly summary email
+   "This week you averaged 4h 20m/day — 30 min more than last week"
+
+4. CLOUD SYNC
+   Replace JSON files with Firebase Firestore
+   User data syncs across devices
+   API: Firebase Python SDK
+
+5. ANDROID USAGE STATS API
+   On Android, use android.permission.PACKAGE_USAGE_STATS
+   Get real per-app usage (like Digital Wellbeing)
+   More accurate than just tracking when app is open
+
+6. MACHINE LEARNING
+   Predict when user is likely to overuse phone (based on history)
+   Send proactive alert BEFORE they hit the limit
+   Library: scikit-learn
+
+7. FAMILY MODE
+   Parent can set limits for child's account
+   Child gets alerts, parent gets weekly report
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
+
+For questions or contributions, refer to the source code comments.
+Every file has detailed comments explaining what each function does.
+
+Run the app:  python main.py
+Web version:  python server.py  →  http://localhost:5000
+Desktop app:  python run.py
+
+================================================================================

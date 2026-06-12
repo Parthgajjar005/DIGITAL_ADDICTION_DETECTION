@@ -1,0 +1,140 @@
+# register.kv
+# New user registration screen.
+# Collects name, username, and password (with confirmation).
+
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<RegisterScreen>:
+    name: "register"
+
+    BoxLayout:
+        orientation: "vertical"
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#08081A")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Accent bar
+        BoxLayout:
+            size_hint_y: None
+            height: dp(4)
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#7B7BFF")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+        # Back button + title
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            padding: [dp(8), 0]
+            MDIconButton:
+                icon: "arrow-left"
+                theme_text_color: "Custom"
+                text_color: get_color_from_hex("#9090CC")
+                on_release: app.go_login()
+            Label:
+                text: "Create Account"
+                font_size: sp(20)
+                bold: True
+                color: get_color_from_hex("#E0E0FF")
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+        ScrollView:
+            do_scroll_x: False
+
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [dp(24), dp(10), dp(24), dp(30)]
+                spacing: dp(16)
+
+                # Hero emoji
+                Label:
+                    text: "✨"
+                    font_size: sp(52)
+                    halign: "center"
+                    size_hint_y: None
+                    height: dp(70)
+
+                Label:
+                    text: "Start your detox journey"
+                    font_size: sp(14)
+                    color: get_color_from_hex("#7070AA")
+                    halign: "center"
+                    size_hint_y: None
+                    height: dp(24)
+                    text_size: self.size
+
+                # Form card
+                MDCard:
+                    size_hint_y: None
+                    height: dp(360)
+                    radius: [20]
+                    md_bg_color: get_color_from_hex("#12122E")
+                    elevation: 6
+                    padding: dp(22)
+
+                    BoxLayout:
+                        orientation: "vertical"
+                        spacing: dp(14)
+
+                        MDTextField:
+                            id: name_field
+                            hint_text: "Full Name"
+                            icon_left: "emoticon-outline"
+                            mode: "rectangle"
+                            font_size: sp(14)
+                            on_text_validate: username_field.focus = True
+
+                        MDTextField:
+                            id: username_field
+                            hint_text: "Username (min 3 characters)"
+                            icon_left: "account-outline"
+                            mode: "rectangle"
+                            font_size: sp(14)
+                            on_text_validate: password_field.focus = True
+
+                        MDTextField:
+                            id: password_field
+                            hint_text: "Password (min 6 characters)"
+                            icon_left: "lock-outline"
+                            password: True
+                            mode: "rectangle"
+                            font_size: sp(14)
+                            on_text_validate: confirm_field.focus = True
+
+                        MDTextField:
+                            id: confirm_field
+                            hint_text: "Confirm Password"
+                            icon_left: "lock-check-outline"
+                            password: True
+                            mode: "rectangle"
+                            font_size: sp(14)
+                            on_text_validate: app.do_register()
+
+                        # Error label
+                        Label:
+                            id: error_label
+                            text: ""
+                            font_size: sp(12)
+                            color: get_color_from_hex("#EF5350")
+                            halign: "center"
+                            size_hint_y: None
+                            height: dp(20)
+                            text_size: self.size
+
+                        MDRaisedButton:
+                            text: "Create Account"
+                            size_hint_x: 1
+                            height: dp(48)
+                            md_bg_color: get_color_from_hex("#7B7BFF")
+                            font_size: sp(15)
+                            on_release: app.do_register()
